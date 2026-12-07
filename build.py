@@ -267,6 +267,16 @@ def main():
             open(os.path.join(MAT, "kurs", "LEK_Pruefungsfragen_200_mit_Loesungen.pdf"), "wb").write(openssl_dec(lpdf))
             kurs["lek_pdf"] = f"{P}/kurs/LEK_Pruefungsfragen_200_mit_Loesungen.pdf"
             stand.append("lekpdf")
+        ppath = os.path.join(ROOT, "tresor", "Probepruefungen.tar.gz.enc")
+        if os.path.exists(ppath):
+            # Probeprüfungen im IHK-Aufbau, Manifest pruefungen/pruefungen.json im Archiv
+            entpacken(ppath, os.path.join(MAT, "kurs"))
+            man = json.load(open(os.path.join(MAT, "kurs", "pruefungen", "pruefungen.json"), encoding="utf-8"))
+            for e in man:
+                e["a"] = f"{P}/kurs/pruefungen/{e['a']}"
+                e["l"] = f"{P}/kurs/pruefungen/{e['l']}"
+            kurs["pruef"] = man
+            stand.append(f"pruef:{len(man)}")
 
     spiele = None
     sp = os.path.join(ROOT, "tresor", "Spiele.json.enc")
