@@ -596,13 +596,15 @@ function tagWahl(n,ziel,daten){const tage=D.reihenfolge.filter(t=>daten[t]&&date
 function spielKopf(titel,unter,n){return rahmen({kurz:titel,bc:[["Übersicht","#"],["Lernspiele","#spiele"],[titel,""]],zurueck:n?["Zurück zu Tag "+n,"#tag"+n]:["Lernspiele","#spiele"],akt:"spiele"})+'<span class="chip">Lernspiel</span><h1 class="st">'+titel+'</h1><p class="sub">'+unter+'</p>'}
 function seitePruefungen(){
  let h=rahmen({kurz:"Probeprüfungen",bc:[["Übersicht","#"],["Probeprüfungen",""]],zurueck:["Übersicht","#"],akt:"pruefungen"});
- h+='<span class="chip">Zum Ausdrucken</span><h1 class="st">Probeprüfungen im IHK-Aufbau</h1><p class="sub">Aufgebaut wie die schriftliche Prüfung Kundenbeziehungsprozesse. 150 Minuten, 100 Punkte, gebundene und offene Aufgaben mit Lösungsbogen. Erst ohne Hilfe bearbeiten, dann mit der Musterlösung vergleichen.</p>';
+ h+='<span class="chip">Zum Ausdrucken</span><h1 class="st">Probeprüfungen im IHK-Aufbau</h1><p class="sub">Aufgebaut wie die schriftliche Prüfung Kundenbeziehungsprozesse. 150 Minuten, 100 Punkte, gebundene und offene Aufgaben mit Lösungsbogen und Schreiblinien. Erst ohne Hilfe bearbeiten, dann mit der Musterlösung vergleichen. Jede Prüfung gibt es als PDF und als Word-Datei.</p>';
  const saetze=[];D.kurs.pruef.forEach(p=>{if(!saetze.includes(p.satz))saetze.push(p.satz)});
  saetze.forEach(st=>{const ps=D.kurs.pruef.filter(p=>p.satz===st);
   h+='<h2 class="ab">'+I("dok")+E(st)+' <small>'+E(ps[0].themen)+'</small></h2><div class="kacheln">';
   ps.forEach(p=>{h+=kachel({href:p.a,extern:1,icon:"dok",titel:p.titel+" · Aufgaben",text:p.firma+". Aufgabensatz mit Anlage und Lösungsbogen",badge:"PDF"})
    +kachel({href:p.l,extern:1,icon:"skript",titel:p.titel+" · Musterlösung",text:"Lösungen mit Rechenweg, Erklärung und Punktevergabe",farbe:"gruen",badge:"PDF"})});
-  h+='</div>'});
+  h+='</div>';
+  const wd=ps.filter(p=>p.ad);
+  if(wd.length) h+='<p class="sub wordl"><b>Als Word-Datei zum Bearbeiten</b><br>'+wd.map(p=>E(p.titel.replace(/^.*·\s*/,""))+' <a href="'+E(p.ad)+'" download>Aufgaben</a> · <a href="'+E(p.ld)+'" download>Musterlösung</a>').join('<br>')+'</p>'});
  h+='<p class="sub" style="margin-top:18px">Notenschlüssel IHK. Ab 92 Punkten sehr gut, ab 81 gut, ab 67 befriedigend, ab 50 ausreichend, ab 30 mangelhaft.</p>';
  return h+fuss();
 }

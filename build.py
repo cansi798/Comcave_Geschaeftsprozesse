@@ -275,6 +275,8 @@ def main():
             for e in man:
                 e["a"] = f"{P}/kurs/pruefungen/{e['a']}"
                 e["l"] = f"{P}/kurs/pruefungen/{e['l']}"
+                for k in ("ad", "ld"):
+                    if e.get(k): e[k] = f"{P}/kurs/pruefungen/{e[k]}"
             kurs["pruef"] = man
             stand.append(f"pruef:{len(man)}")
 
