@@ -354,6 +354,10 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--rand);font-si
 @media (max-width:380px){.hero .schnell{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (hover:none){a.kachel:hover,.tag:hover,.heft:hover,.blaettern a:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.lekbox{background:#fdecec;border:1.5px solid #e9a3a3;border-left:6px solid #c0392b;border-radius:12px;padding:14px 18px;margin:0 0 18px;line-height:1.55;color:#5a1f1f}
+.lekbox b{color:#8e1f1f}
+.nav a.lekn{color:#b03a2e;font-weight:600}
+.nav a.lekn.aktiv{color:#8e1f1f;background:#fdecec}
 </style></head><body>
 <div id="tor"><form class="torbox" id="f"><img src="assets/logo.png" alt="Waybuild Akademie"><h1>Geschäftsprozesse 2026</h1><p>Bitte den Zugangscode aus dem Unterricht eingeben.</p>
 <input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Zugangscode" aria-label="Zugangscode"><button>Öffnen</button><div id="err"></div></form></div>
@@ -439,7 +443,8 @@ function navZeichnen(akt,aktTag){
  const ht=heuteTag();
  let h='<a href="#" class="'+(akt==="start"?"aktiv":"")+'">'+I("haus")+'Übersicht</a>';
  if(ht) h+='<a href="#tag'+ht+'" class="'+(akt==="tag"&&aktTag===ht?"aktiv":"")+'">'+I("kal")+'Heute · Tag '+ht+'</a>';
- if(D.kurs) h+='<a href="#trainer" class="'+(akt==="trainer"?"aktiv":"")+'">'+I("ziel")+'Quiz-Trainer</a><a href="#klausur" class="'+(akt==="klausur"?"aktiv":"")+'">'+I("uhr")+'Probeklausur</a><a href="'+E(D.kurs.gesamtskript)+'" target="_blank" rel="noopener">'+I("buch")+'Gesamtskript (PDF)</a>';
+ if(D.kurs&&D.kurs.lek) h+='<a href="#lek" class="lekn'+(akt==="lek"?" aktiv":"")+'">'+I("ziel")+'LEK-Fragenpool Klausur 16.12.</a>';
+ if(D.kurs) h+='<a href="#trainer" class="'+(akt==="trainer"?"aktiv":"")+'">'+I("ziel")+'Quiz-Trainer</a><a href="#klausur" class="'+(akt==="klausur"?"aktiv":"")+'">'+I("uhr")+'Probeklausur</a>'+'<a href="'+E(D.kurs.gesamtskript)+'" target="_blank" rel="noopener">'+I("buch")+'Gesamtskript (PDF)</a>';
  if(D.kurs&&D.kurs.pruef) h+='<a href="#pruefungen" class="'+(akt==="pruefungen"?"aktiv":"")+'">'+I("dok")+'Probeprüfungen</a>';
  if(D.spiele) h+='<a href="#spiele" class="'+(akt==="spiele"?"aktiv":"")+'">'+I("spiel")+'Lernspiele</a>';
  h+='<div class="gr">Unterrichtstage</div>';
@@ -518,7 +523,7 @@ function seiteStart(){
   +kachel({href:"#trainer",icon:"ziel",titel:"Quiz-Trainer",text:"Fragen nach Tag oder Teil üben",farbe:"lila",badge:"Online"})
   +kachel({href:"#klausur",icon:"uhr",titel:"Probeklausur",text:"30 Fragen, Auswertung am Ende",farbe:"orange",badge:"Online"})
   +kachel({href:D.kurs.gesamtskript,icon:"buch",titel:"Gesamtskript",text:"Alle Skripte in einer Datei",farbe:"gruen",badge:"PDF",extern:1})
-  +(D.kurs.lek?kachel({href:"#lek",icon:"ziel",titel:"LEK-Vorbereitung",text:D.kurs.lek_n+" Prüfungsfragen zu Tag 01 bis 18",farbe:"rot",badge:"Online"}):"")+(D.kurs.lek_pdf?kachel({href:D.kurs.lek_pdf,extern:1,icon:"skript",titel:"LEK-Fragen zum Ausdrucken",text:"Alle "+D.kurs.lek_n+" Fragen als PDF, Lösungen am Ende",farbe:"rot",badge:"PDF"}):"")+(D.kurs.pruef?kachel({href:"#pruefungen",icon:"dok",titel:"Probeprüfungen IHK",text:D.kurs.pruef.length+" Prüfungen im IHK-Aufbau mit ausführlicher Musterlösung",badge:"PDF"}):"")+'</div>';
+  +(D.kurs.lek?kachel({href:"#lek",icon:"ziel",titel:"LEK-Fragenpool Klausur 16.12.",text:"Alle "+D.kurs.lek_n+" Fragen für die Klausur. In der Klausur kommen 30 davon dran.",farbe:"rot",badge:"Online"}):"")+(D.kurs.lek_pdf?kachel({href:D.kurs.lek_pdf,extern:1,icon:"skript",titel:"LEK-Fragenpool zum Ausdrucken",text:"Alle "+D.kurs.lek_n+" Klausurfragen als PDF, Lösungen am Ende",farbe:"rot",badge:"PDF"}):"")+(D.kurs.pruef?kachel({href:"#pruefungen",icon:"dok",titel:"Probeprüfungen IHK",text:D.kurs.pruef.length+" Prüfungen im IHK-Aufbau mit ausführlicher Musterlösung",badge:"PDF"}):"")+'</div>';
  if(D.spiele) h+='<h2 class="ab">'+I("spiel")+'Spielerisch üben</h2><div class="kacheln">'
   +kachel({href:"#hangman",icon:"galgen",titel:"Begriffe raten",text:"Galgenmännchen mit den Fachbegriffen des Tages",farbe:"gruen",badge:"Spiel"})
   +kachel({href:"#wordle",icon:"raster",titel:"Fachwort des Tages",text:"Wie Wordle, ein Fachwort in 6 Versuchen",farbe:"orange",badge:"Spiel"})
@@ -915,9 +920,9 @@ async function seiteFighter(H,n){
 }
 let LEKPOOL=null;
 async function seiteTrainer(H,klausur,lek){
- const name=lek?"LEK-Vorbereitung":klausur?"Probeklausur":"Quiz-Trainer",r0=lek?"lek":klausur?"klausur":"trainer";
- let h=rahmen({kurz:name,bc:[["Übersicht","#"],[name,""]],zurueck:["Übersicht","#"],akt:lek?"trainer":r0});
- h+='<h1 class="st">'+name+'</h1><p class="sub">'+(lek?"Prüfungsfragen zu den Inhalten von Tag 01 bis 18 im Stil der LEK. Gesetzestexte und alle nötigen Angaben stehen in der Aufgabe.":klausur?"30 zufällige Fragen aus allen freigegebenen Tagen. Die Auswertung kommt am Ende, mit Note nach IHK-Schlüssel.":"Fragen gezielt nach Teil, Tag oder Quizart üben.")+'</p>'+(lek&&D.kurs&&D.kurs.lek_pdf?'<div class="kacheln" style="margin-bottom:16px">'+kachel({href:D.kurs.lek_pdf,extern:1,icon:"skript",titel:"Alle Fragen als PDF zum Ausdrucken",text:"Mit Antwortbogen, Lösungsschlüssel und ausführlichen Lösungen am Ende",farbe:"rot",badge:"PDF",breit:1})+'</div>':"")+'<div id="tr"><div class="laden">Fragen werden geladen …</div></div>'+fuss();
+ const name=lek?"LEK-Fragenpool für die Klausur am 16.12.":klausur?"Probeklausur":"Quiz-Trainer",r0=lek?"lek":klausur?"klausur":"trainer";
+ let h=rahmen({kurz:name,bc:[["Übersicht","#"],[name,""]],zurueck:["Übersicht","#"],akt:r0});
+ h+='<h1 class="st">'+name+'</h1><p class="sub">'+(lek?"Prüfungsfragen zu den Inhalten von Tag 01 bis 18. Gesetzestexte und alle nötigen Angaben stehen in der Aufgabe.":klausur?"30 zufällige Fragen aus allen freigegebenen Tagen. Die Auswertung kommt am Ende, mit Note nach IHK-Schlüssel.":"Fragen gezielt nach Teil, Tag oder Quizart üben.")+'</p>'+(lek?'<div class="lekbox"><b>Das ist der Fragenpool für die LEK-Klausur am Mittwoch, 16.12.2026.</b><br>Er enthält alle '+(D.kurs.lek_n||200)+' Fragen, aus denen die Klausur zusammengestellt wird. In der Klausur kommen davon <b>nur 30 Fragen</b> dran. Wer den ganzen Pool sicher beherrscht, ist bestens vorbereitet. Tipp. Mit der Anzahl 30 üben Sie genau so viele Fragen wie in der Klausur.</div>':'')+(lek&&D.kurs&&D.kurs.lek_pdf?'<div class="kacheln" style="margin-bottom:16px">'+kachel({href:D.kurs.lek_pdf,extern:1,icon:"skript",titel:"Alle "+(D.kurs.lek_n||200)+" Fragen als PDF zum Ausdrucken",text:"Der komplette Klausurpool mit Antwortbogen, Lösungsschlüssel und ausführlichen Lösungen am Ende",farbe:"rot",badge:"PDF",breit:1})+'</div>':"")+'<div id="tr"><div class="laden">Fragen werden geladen …</div></div>'+fuss();
  H.innerHTML=h;
  if(!D.kurs||(lek&&!D.kurs.lek)){$("#tr").innerHTML="<p>Noch nicht verfügbar.</p>";return}
  let PX;
@@ -930,7 +935,7 @@ async function seiteTrainer(H,klausur,lek){
  if(!klausur) form+='<label>Teil<select id="ft"><option value="">Alle Teile</option>'+opt(teile,x=>{const t=D.teile.find(t=>t.kurz==="Teil "+x);return t?t.kurz+" · "+t.lang:"Teil "+x})+'</select></label>'
    +'<label>Tag<select id="fd"><option value="">Alle Tage</option>'+opt(tage,x=>"Tag "+x+(D.tage[x]?" · "+D.tage[x].titel:""))+'</select></label>'
    +(lek?'':'<label>Quizart<select id="fs"><option value="">Alle</option><option>Tagesquiz</option><option>Übungsquiz 1</option><option>Übungsquiz 2</option></select></label>')
-   +'<label>Anzahl<select id="fn"><option>10</option><option selected>20</option><option>40</option>'+(lek?'<option>60</option>':'')+'<option value="0">Alle</option></select></label>'
+   +'<label>Anzahl<select id="fn"><option>10</option>'+(lek?'<option>20</option><option selected>30</option>':'<option selected>20</option>')+'<option>40</option>'+(lek?'<option>60</option>':'')+'<option value="0">Alle</option></select></label>'
    +'<label>Feedback<select id="fm"><option value="sofort">Sofort nach jeder Frage</option><option value="ende">Am Ende</option></select></label>';
  else form+='<label>Zeit<select id="fz"><option value="0">Ohne Zeitlimit</option><option value="30">30 Minuten</option><option value="45">45 Minuten</option><option value="60" selected>60 Minuten</option></select></label>';
  form+='</div><button class="knopf gross" id="los">'+(klausur?"Probeklausur starten":"Training starten")+'</button><div class="fort" id="anz" style="margin-top:8px;text-align:center"></div></div><div id="qz"></div>';
