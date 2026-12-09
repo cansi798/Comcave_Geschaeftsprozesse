@@ -358,6 +358,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--rand);font-si
 .lekbox b{color:#8e1f1f}
 .nav a.lekn{color:#b03a2e;font-weight:600}
 .nav a.lekn.aktiv{color:#8e1f1f;background:#fdecec}
+.simk{border:1.5px solid #e9a3a3;background:linear-gradient(180deg,#fff,#fff7f6);margin-bottom:18px}
 </style></head><body>
 <div id="tor"><form class="torbox" id="f"><img src="assets/logo.png" alt="Waybuild Akademie"><h1>Geschäftsprozesse 2026</h1><p>Bitte den Zugangscode aus dem Unterricht eingeben.</p>
 <input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Zugangscode" aria-label="Zugangscode"><button>Öffnen</button><div id="err"></div></form></div>
@@ -922,7 +923,7 @@ let LEKPOOL=null;
 async function seiteTrainer(H,klausur,lek){
  const name=lek?"LEK-Fragenpool für die Klausur am 16.12.":klausur?"Probeklausur":"Quiz-Trainer",r0=lek?"lek":klausur?"klausur":"trainer";
  let h=rahmen({kurz:name,bc:[["Übersicht","#"],[name,""]],zurueck:["Übersicht","#"],akt:r0});
- h+='<h1 class="st">'+name+'</h1><p class="sub">'+(lek?"Prüfungsfragen zu den Inhalten von Tag 01 bis 18. Gesetzestexte und alle nötigen Angaben stehen in der Aufgabe.":klausur?"30 zufällige Fragen aus allen freigegebenen Tagen. Die Auswertung kommt am Ende, mit Note nach IHK-Schlüssel.":"Fragen gezielt nach Teil, Tag oder Quizart üben.")+'</p>'+(lek?'<div class="lekbox"><b>Das ist der Fragenpool für die LEK-Klausur am Mittwoch, 16.12.2026.</b><br>Er enthält alle '+(D.kurs.lek_n||200)+' Fragen, aus denen die Klausur zusammengestellt wird. In der Klausur kommen davon <b>nur 30 Fragen</b> dran. Wer den ganzen Pool sicher beherrscht, ist bestens vorbereitet. Tipp. Mit der Anzahl 30 üben Sie genau so viele Fragen wie in der Klausur.</div>':'')+(lek&&D.kurs&&D.kurs.lek_pdf?'<div class="kacheln" style="margin-bottom:16px">'+kachel({href:D.kurs.lek_pdf,extern:1,icon:"skript",titel:"Alle "+(D.kurs.lek_n||200)+" Fragen als PDF zum Ausdrucken",text:"Der komplette Klausurpool mit Antwortbogen, Lösungsschlüssel und ausführlichen Lösungen am Ende",farbe:"rot",badge:"PDF",breit:1})+'</div>':"")+'<div id="tr"><div class="laden">Fragen werden geladen …</div></div>'+fuss();
+ h+='<h1 class="st">'+name+'</h1><p class="sub">'+(lek?"Prüfungsfragen zu den Inhalten von Tag 01 bis 18. Gesetzestexte und alle nötigen Angaben stehen in der Aufgabe.":klausur?"30 zufällige Fragen aus allen freigegebenen Tagen. Die Auswertung kommt am Ende, mit Note nach IHK-Schlüssel.":"Fragen gezielt nach Teil, Tag oder Quizart üben.")+'</p>'+(lek?'<div class="lekbox"><b>Das ist der Fragenpool für die LEK-Klausur am Mittwoch, 16.12.2026.</b><br>Er enthält alle '+(D.kurs.lek_n||200)+' Fragen, aus denen die Klausur zusammengestellt wird. In der Klausur kommen davon <b>nur 30 Fragen</b> dran. Wer den ganzen Pool sicher beherrscht, ist bestens vorbereitet. Mit „Klausur simulieren“ ziehen Sie 30 zufällige Fragen wie in der echten Klausur.</div>':'')+(lek&&D.kurs&&D.kurs.lek_pdf?'<div class="kacheln" style="margin-bottom:16px">'+kachel({href:D.kurs.lek_pdf,extern:1,icon:"skript",titel:"Alle "+(D.kurs.lek_n||200)+" Fragen als PDF zum Ausdrucken",text:"Der komplette Klausurpool mit Antwortbogen, Lösungsschlüssel und ausführlichen Lösungen am Ende",farbe:"rot",badge:"PDF",breit:1})+'</div>':"")+'<div id="tr"><div class="laden">Fragen werden geladen …</div></div>'+fuss();
  H.innerHTML=h;
  if(!D.kurs||(lek&&!D.kurs.lek)){$("#tr").innerHTML="<p>Noch nicht verfügbar.</p>";return}
  let PX;
@@ -931,7 +932,8 @@ async function seiteTrainer(H,klausur,lek){
  const T=$("#tr");
  const teile=[...new Set(PX.map(q=>q.teil))].sort(),tage=[...new Set(PX.map(q=>q.tag))].sort();
  const opt=(a,f)=>a.map(x=>'<option value="'+E(x)+'">'+E(f(x))+'</option>').join("");
- let form='<div class="karte"><div class="felder">';
+ let form=lek?'<div class="karte simk"><h2 class="ab" style="margin-top:0">'+I("uhr")+'Klausur simulieren</h2><p class="sub" style="margin:0 0 12px">Es werden 30 zufällige Fragen aus allen '+PX.length+' Fragen des Pools gezogen, genau wie in der Klausur am 16.12. Die Auswertung mit Note gibt es erst am Ende. Jeder Start zieht neue Fragen.</p><div class="felder"><label>Zeit<select id="sz"><option value="0" selected>Ohne Zeitlimit</option><option value="30">30 Minuten</option><option value="45">45 Minuten</option><option value="60">60 Minuten</option></select></label></div><button class="knopf gross" id="sim">30 zufällige Fragen · Klausur starten</button></div><h2 class="ab">'+I("ziel")+'Gezielt üben</h2>':'';
+ form+='<div class="karte"><div class="felder">';
  if(!klausur) form+='<label>Teil<select id="ft"><option value="">Alle Teile</option>'+opt(teile,x=>{const t=D.teile.find(t=>t.kurz==="Teil "+x);return t?t.kurz+" · "+t.lang:"Teil "+x})+'</select></label>'
    +'<label>Tag<select id="fd"><option value="">Alle Tage</option>'+opt(tage,x=>"Tag "+x+(D.tage[x]?" · "+D.tage[x].titel:""))+'</select></label>'
    +(lek?'':'<label>Quizart<select id="fs"><option value="">Alle</option><option>Tagesquiz</option><option>Übungsquiz 1</option><option>Übungsquiz 2</option></select></label>')
@@ -943,6 +945,10 @@ async function seiteTrainer(H,klausur,lek){
  const filt=()=>klausur?PX:PX.filter(q=>(!$("#ft").value||q.teil===$("#ft").value)&&(!$("#fd").value||q.tag===$("#fd").value)&&(lek||!$("#fs").value||q.src===$("#fs").value));
  const upd=()=>{$("#anz").textContent=filt().length+" Fragen verfügbar"};
  T.querySelectorAll("select").forEach(s=>s.addEventListener("change",upd));upd();
+ if(lek) $("#sim").onclick=()=>{const a=mischen(PX).slice(0,30);
+  if(QUIZ&&QUIZ.stop) QUIZ.stop();
+  QUIZ=quiz($("#qz"),a,{modus:"ende",fest:true,minuten:+$("#sz").value,meta:true});
+  $("#qz").scrollIntoView({behavior:"smooth"});};
  $("#los").onclick=()=>{let a=mischen(filt());const k=klausur?30:+$("#fn").value; if(k) a=a.slice(0,k);
   if(!a.length){$("#anz").textContent="Keine Fragen für diese Auswahl.";return}
   if(QUIZ&&QUIZ.stop) QUIZ.stop();
